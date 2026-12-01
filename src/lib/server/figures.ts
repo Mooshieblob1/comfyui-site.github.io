@@ -87,11 +87,11 @@ export const OVERVIEW_FLOW = flow(
 			via: 'Latent',
 			nodes: [
 				{ icon: 'image', title: 'VAE Decode', sub: 'Latent space to RGB pixels' },
-				{ icon: 'download', title: 'Save Image', sub: 'PNG with embedded JSON graph' }
+				{ icon: 'download', title: 'Save Image', sub: 'Image/video with embedded graph' }
 			]
 		}
 	],
-	'Every ComfyUI workflow passes typed data left to right and saves the full graph inside the output PNG.'
+	'Every ComfyUI workflow passes typed data left to right and embeds the full graph inside generated outputs.'
 );
 
 type FigureSpec = {
@@ -180,21 +180,21 @@ export const FIGURES: Record<string, FigureSpec[]> = {
 				[
 					{
 						nodes: [
-							{ icon: 'box', title: 'Load Diffusion Model', sub: 'Flux, Qwen, Anima, Wan' },
-							{ icon: 'file-code', title: 'Load CLIP / DualCLIPLoader', sub: 'T5, Qwen, or CLIP encoders' },
+							{ icon: 'box', title: 'Load Diffusion Model', sub: 'Flux.2, Qwen, Z-Image, Anima' },
+							{ icon: 'file-code', title: 'Load CLIP / Load CLIP (Dual)', sub: 'Qwen3, Gemma, UMT5, T5, or CLIP' },
 							{ icon: 'layers', title: 'Load VAE', sub: 'Separate VAE file' }
 						]
 					},
 					{
 						via: 'MODEL + COND',
 						nodes: [
-							{ icon: 'sliders', title: 'KSampler / SamplerCustom', sub: 'CFG 1-4 for Flux, 4-5 for Anima', accent: true }
+							{ icon: 'sliders', title: 'KSampler / SamplerCustom', sub: 'CFG 1 for distilled, 4-5 for base', accent: true }
 						]
 					},
 					{
 						via: 'IMAGE',
 						nodes: [
-							{ icon: 'image', title: 'VAE Decode + Save Image', sub: 'Exports PNG with embedded graph' }
+							{ icon: 'image', title: 'VAE Decode + Save Image', sub: 'Exports file with embedded graph' }
 						]
 					}
 				],
@@ -238,7 +238,7 @@ export const FIGURES: Record<string, FigureSpec[]> = {
 					{
 						nodes: [
 							{ icon: 'image', title: 'Reference Image', sub: 'Photo, sketch, or pose' },
-							{ icon: 'shapes', title: 'Preprocessor Node', sub: 'Canny, Depth, or DWPose' }
+							{ icon: 'shapes', title: 'Preprocessor Node', sub: 'Canny, Depth Anything 3, or Pose' }
 						]
 					},
 					{
@@ -271,7 +271,7 @@ export const FIGURES: Record<string, FigureSpec[]> = {
 					{
 						icon: 'cpu',
 						title: 'CUDA Out of Memory',
-						sub: 'Tiled VAE, FP8, --lowvram',
+						sub: 'Dynamic VRAM, native quant, Tiled VAE',
 						heading: 'CUDA out of memory'
 					},
 					{
@@ -289,7 +289,7 @@ export const FIGURES: Record<string, FigureSpec[]> = {
 					{
 						icon: 'terminal',
 						title: 'PyTorch & Launch',
-						sub: 'CUDA wheel, ports, slow loading',
+						sub: 'CUDA cu130, custom-node isolation, ports',
 						heading: 'PyTorch and launch'
 					}
 				],

@@ -30,14 +30,14 @@ export const GUIDE_GROUPS: GuideGroupMeta[] = [
 				title: 'Installation',
 				icon: 'download',
 				level: 'Beginner',
-				blurb: 'Desktop app, Windows, Linux distros, macOS Apple Silicon, Docker, and ComfyUI-Manager'
+				blurb: 'Desktop App, comfy-cli, Windows, Linux (CUDA/ROCm/XPU), macOS Apple Silicon, Docker, and built-in Manager'
 			},
 			{
 				slug: 'core-concepts',
 				title: 'Interface & Core Concepts',
 				icon: 'layers',
 				level: 'Beginner',
-				blurb: 'Nodes, color-coded data types, PNG workflow import, groups, and keyboard shortcuts'
+				blurb: 'Nodes 2.0, Subgraphs, App Mode, data types, embedded metadata, and keyboard shortcuts'
 			},
 			{
 				slug: 'first-workflow',
@@ -57,28 +57,28 @@ export const GUIDE_GROUPS: GuideGroupMeta[] = [
 				title: 'Models, Checkpoints & LoRAs',
 				icon: 'box',
 				level: 'Beginner',
-				blurb: 'Model directories, FP8/GGUF quantization, chaining LoRAs, and extra_model_paths.yaml'
+				blurb: 'Model directories, native convrot int8/w6a8/FP8/NVFP4 quantization, chaining LoRAs, and extra_model_paths.yaml'
 			},
 			{
 				slug: 'prompting-and-samplers',
 				title: 'Prompting, Samplers & Schedulers',
 				icon: 'pen',
 				level: 'Intermediate',
-				blurb: 'Tag vs natural-language prompts, weighting, CFG by model family, samplers, and native sizes'
+				blurb: 'Tag vs natural-language prompts, wildcards, CFG by model family, samplers, and native sizes'
 			},
 			{
 				slug: 'img2img-inpainting-upscaling',
 				title: 'Img2Img, Inpainting & Upscaling',
 				icon: 'brush',
 				level: 'Intermediate',
-				blurb: 'Denoise strength, masked inpainting, outpainting, pixel upscalers, Hi-Res Fix, and tiled passes'
+				blurb: 'Denoise strength, instruction edits, masked inpainting, outpainting, pixel/latent/SeedVR2 upscaling, and tiled passes'
 			},
 			{
 				slug: 'controlnet-and-references',
 				title: 'ControlNet & Style References',
 				icon: 'shapes',
 				level: 'Intermediate',
-				blurb: 'Canny, Depth, OpenPose, multi-ControlNet scheduling, IP-Adapter, and reference conditioning'
+				blurb: 'Built-in Canny/Depth Anything 3/SAM3 preprocessors, Union ControlNet, model patches, and multi-reference edits'
 			}
 		]
 	},
@@ -91,21 +91,21 @@ export const GUIDE_GROUPS: GuideGroupMeta[] = [
 				title: 'Performance & Optimization',
 				icon: 'settings',
 				level: 'Advanced',
-				blurb: 'VRAM launch flags, attention backends, Tiled VAE, caching, batching, and workflow organization'
+				blurb: 'Dynamic VRAM, async offloading, clean CLI flags, EasyCache, Comfy Kitchen, Tiled VAE, and Subgraphs'
 			},
 			{
 				slug: 'troubleshooting',
 				title: 'Troubleshooting & FAQ',
 				icon: 'help',
 				level: 'Beginner',
-				blurb: 'Fast fixes for CUDA OOM, missing custom nodes, black or NaN outputs, and PyTorch mismatches'
+				blurb: 'Official top-4 checks, CUDA OOM, missing custom nodes, black or NaN outputs, and cu130 PyTorch fixes'
 			},
 			{
 				slug: 'custom-nodes',
 				title: 'Custom Node Development',
 				icon: 'code',
 				level: 'Expert',
-				blurb: 'Python node classes, INPUT_TYPES, PyTorch [B,H,W,C] image tensors, caching, and packaging'
+				blurb: 'V3 Custom Node API (comfy_api.latest), io.Schema, [B,H,W,C] image tensors, lazy evaluation, and Comfy Registry'
 			}
 		]
 	}
