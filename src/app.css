@@ -1,6 +1,164 @@
-/* src/app.css */
+@import './lib/styles/fonts.css';
+@import './lib/styles/colors.css';
+@import './lib/styles/typography.css';
+@import './lib/styles/spacing.css';
+@import './lib/styles/effects.css';
+@import './lib/styles/base.css';
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-/* Custom base styles can go here */
+/* Theme roles and shared controls matching MooshieUI. */
+html {
+	scroll-behavior: smooth;
+	scroll-padding-top: 6rem;
+}
+body {
+	background: var(--bg);
+	color: var(--text);
+	font-size: 1rem;
+}
+a {
+	text-decoration: none;
+	color: inherit;
+}
+button,
+a,
+summary {
+	-webkit-tap-highlight-color: transparent;
+}
+button {
+	font: inherit;
+}
+img {
+	max-width: 100%;
+}
+::selection {
+	background: var(--accent-500);
+	color: var(--accent-foreground);
+}
+:focus-visible {
+	outline: 2px solid var(--accent-400);
+	outline-offset: 4px;
+}
+.wrap {
+	width: 100%;
+	max-width: 1328px;
+	margin-inline: auto;
+	padding-inline: clamp(20px, 3vw, 40px);
+}
+.wrap-narrow {
+	max-width: 900px;
+	margin-inline: auto;
+	padding-inline: 24px;
+}
+.eyebrow {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	font-size: 0.875rem;
+	font-weight: 600;
+	letter-spacing: 0;
+	color: var(--text-muted);
+}
+.accent-serif {
+	font-family: inherit;
+	font-style: normal;
+	color: var(--accent-500);
+}
+.btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+	min-height: 46px;
+	padding: 12px 22px;
+	font-family: var(--font-sans);
+	font-size: 0.9375rem;
+	font-weight: 600;
+	border-radius: var(--app-panel-radius);
+	border: 1px solid transparent;
+	cursor: pointer;
+	line-height: 1.4;
+	text-align: center;
+	transition:
+		background var(--dur-fast),
+		color var(--dur-fast),
+		border-color var(--dur-fast),
+		transform var(--dur-fast);
+}
+.btn svg {
+	flex-shrink: 0;
+}
+.btn:active {
+	transform: translateY(1px);
+}
+.btn-primary {
+	background: var(--accent-600);
+	color: var(--accent-foreground);
+	box-shadow: 0 8px 20px -10px color-mix(in srgb, var(--accent-600) 35%, transparent);
+}
+.btn-primary:hover {
+	background: var(--accent-500);
+}
+.btn-secondary {
+	background: var(--surface-800);
+	color: var(--text);
+	border-color: var(--border-700);
+}
+.btn-secondary:hover {
+	background: var(--neutral-800);
+	border-color: var(--neutral-700);
+}
+.btn-ghost {
+	background: transparent;
+	color: var(--text-muted);
+}
+.btn-ghost:hover {
+	color: var(--text);
+	background: var(--surface-800);
+}
+.btn-sm {
+	min-height: 40px;
+	padding: 9px 16px;
+	font-size: 0.875rem;
+	border-radius: var(--radius-md);
+}
+.text-link {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	padding-block: 10px;
+	font-size: 0.9375rem;
+}
+.text-link:hover {
+	color: var(--accent-400);
+}
+.brand .word {
+	white-space: nowrap;
+}
+.brand b {
+	color: var(--accent-500);
+	font-weight: 700;
+}
+.skip-link {
+	position: fixed;
+	top: 12px;
+	left: 20px;
+	z-index: 100;
+	transform: translateY(-180%);
+	background: var(--accent-500);
+	color: var(--accent-foreground);
+	padding: 12px 20px;
+	border-radius: var(--radius-md);
+	font-weight: 600;
+}
+.skip-link:focus {
+	transform: translateY(0);
+}
+@media (prefers-reduced-motion: reduce) {
+	html {
+		scroll-behavior: auto;
+	}
+}

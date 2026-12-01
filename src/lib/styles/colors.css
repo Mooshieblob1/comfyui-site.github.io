@@ -1,0 +1,66 @@
+/* ==========================================================================
+   MooshieUI — Color tokens
+   Dark is the default and canonical surface. Yellow (#ffcc00) is the brand
+   accent; on accent fills, text uses --accent-foreground (near-black).
+   ========================================================================== */
+
+:root {
+  /* ---- Neutral ramp (near-black -> white) -------------------------------- */
+  --neutral-50:  #fafafa;
+  --neutral-100: #f5f5f5;
+  --neutral-200: #e5e5e5;
+  --neutral-300: #d4d4d4;
+  --neutral-400: #a3a3a3;
+  --neutral-500: #737373;
+  --neutral-600: #525252;
+  --neutral-700: #404040;
+  --neutral-800: #262626;
+  --neutral-900: #171717;
+  --neutral-950: #0a0a0a;
+
+  /* ---- Brand accent — Mooshie Yellow ------------------------------------ */
+  --accent-50:  #fffdf0;
+  --accent-100: #fff8d1;
+  --accent-200: #ffef9e;
+  --accent-300: #ffe680;
+  --accent-400: #ffd54d;   /* hover / lighter highlight */
+  --accent-500: #ffcc00;   /* PRIMARY brand yellow */
+  --accent-600: #cc9900;   /* primary button fill (resting) */
+  --accent-700: #a37a00;
+  --accent-800: #7a5c00;
+  --accent-900: #5c4600;
+  --accent-950: #3d2f00;
+
+  /* Foreground placed ON accent fills — near-black, never white */
+  --accent-foreground: #111111;
+
+  /* ---- Semantic role aliases -------------------------------------------- */
+  --accent:        var(--accent-500);
+  --accent-hover:  var(--accent-400);
+
+  /* Page + surfaces. Surfaces are mixed from background toward a warm sub. */
+  --theme-sub:        var(--neutral-700);
+  --bg:               var(--neutral-950);                                          /* app background */
+  --surface-950:      var(--bg);
+  --surface-900:      color-mix(in srgb, var(--bg) 84%, var(--theme-sub) 16%);     /* panels */
+  --surface-800:      color-mix(in srgb, var(--bg) 72%, var(--theme-sub) 28%);     /* inputs, raised chips */
+  --border-700:       color-mix(in srgb, var(--bg) 65%, var(--theme-sub) 35%);     /* hairline borders */
+
+  /* Text */
+  --text:            var(--neutral-100);   /* primary copy */
+  --text-strong:     var(--neutral-50);    /* emphasized values */
+  --text-muted:      var(--neutral-400);   /* labels */
+  --text-subtle:     var(--neutral-500);   /* hints, captions */
+  --text-disabled:   var(--neutral-600);
+
+  /* ---- Status / feedback ------------------------------------------------- */
+  --success:         #34d399;   /* emerald-400 — recommended dots, ready state */
+  --success-strong:  #059669;   /* emerald-600 — chips */
+  --success-text:    #6ee7b7;   /* emerald-300 — success copy */
+  --danger:          #b91c1c;   /* red-700 — destructive button fill */
+  --danger-hover:    #dc2626;   /* red-600 */
+  --danger-text:     #f87171;   /* red-400 — error copy */
+  --warning:         #f59e0b;   /* amber-500 */
+  --warning-text:    #fbbf24;   /* amber-400 */
+  --info:            var(--accent-500);
+}

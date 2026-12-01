@@ -1,0 +1,36 @@
+/* ==========================================================================
+   MooshieUI — Typography tokens
+   ========================================================================== */
+
+:root {
+  /* ---- Families --------------------------------------------------------- */
+  --font-sans: 'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --font-serif: var(--font-sans);
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* ---- Size ramp -------------------------------------------------------- */
+  --text-10:   0.625rem;  /* 10px — micro sub-labels, badges */
+  --text-xs:   0.75rem;   /* 12px — field labels, hints, chips */
+  --text-sm:   0.875rem;  /* 14px — body, inputs, buttons */
+  --text-base: 1rem;      /* 16px — emphasized body */
+  --text-lg:   1.125rem;  /* 18px — sub-headings */
+  --text-xl:   1.25rem;   /* 20px — panel / section headings */
+  --text-2xl:  1.5rem;    /* 24px — page / dialog titles */
+  --text-3xl:  1.875rem;  /* 30px — marketing / hero */
+
+  /* ---- Line heights ----------------------------------------------------- */
+  --leading-tight:  1.2;
+  --leading-snug:   1.35;
+  --leading-normal: 1.5;
+
+  /* ---- Weights ---------------------------------------------------------- */
+  --weight-normal:   400;
+  --weight-medium:   500;
+  --weight-semibold: 600;
+  --weight-bold:     700;
+
+  /* ---- Tracking --------------------------------------------------------- */
+  --tracking-tight:  -0.01em;
+  --tracking-normal: 0;
+  --tracking-wide:   0.04em;
+}

@@ -1,19 +1,22 @@
-<!-- src/routes/+layout.svelte -->
 <script lang="ts">
 	import '../app.css';
-	import { fade, fly } from 'svelte/transition';
-	import { cubicInOut } from 'svelte/easing';
+	import '$lib/guide/guide.css';
+	import GuideHeader from '$lib/components/guide/GuideHeader.svelte';
+	import GuideSidebar from '$lib/components/guide/GuideSidebar.svelte';
+	import GuideFooter from '$lib/components/guide/GuideFooter.svelte';
+	import GuideSearch from '$lib/components/guide/GuideSearch.svelte';
 
-	let { children } = $props();
-	const duration = 200;
+	let { data, children } = $props();
 </script>
 
-<div class="flex flex-col min-h-screen bg-gray-100 dark:bg-gray-900 transition-colors duration-200">
-	<div
-		class="flex-1"
-		in:fly={{ y: 20, duration, delay: duration, easing: cubicInOut }}
-		out:fade={{ duration }}
-	>
-		{@render children()}
+<div id="top" class="wiki-shell">
+	<GuideHeader />
+	<div class="wiki-grid">
+		<GuideSidebar nav={data.nav} />
+		<main id="wiki-content" tabindex="-1">
+			{@render children()}
+		</main>
 	</div>
+	<GuideFooter />
 </div>
+<GuideSearch />
