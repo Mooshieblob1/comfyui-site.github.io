@@ -1,10 +1,5 @@
-<!-- src/lib/components/shared/ImageLightbox.svelte -->
-<script lang="ts">
-	import { crossfade } from 'svelte/transition';
-	import { onMount, onDestroy } from 'svelte';
-	import { X, ChevronLeft, ChevronRight } from 'lucide-svelte';
-
-	export let images: {
+<script module lang="ts">
+	export interface LightboxImage {
 		url: string;
 		alt: string;
 		tags: {
@@ -15,104 +10,104 @@
 			meta: string;
 			model: string;
 		};
-	}[];
-	export let initialIndex = 0;
-	export let onClose: () => void;
-	export let onTagClick: ((tag: string) => void) | undefined = undefined;
-	export let selectedTags: Set<string> = new Set();
+	}
+</script>
 
-	let currentIndex = initialIndex;
-	$: currentImage = images[currentIndex];
+<script lang="ts">
+	import { onDestroy, onMount } from 'svelte';
+	import Icon from '$lib/icons/Icon.svelte';
 
-	let mainImage: HTMLImageElement;
-	let isLoading = false;
-	let preloadedImages = new Set<number>();
-	let tagFeedback: { tag: string; action: 'added' | 'removed' } | null = null;
-	let tagFeedbackTimeout: number | null = null;
-
-	const [send, receive] = crossfade({ duration: 500 });
-
-	// Get indices of images to preload (reduced range for better performance)
-	$: preloadIndices = [currentIndex - 1, currentIndex + 1, currentIndex + 2].filter(
-		(i) => i >= 0 && i < images.length && !preloadedImages.has(i)
-	);
-
-	// Handle image loading state
-	function handleImageLoad() {
-		isLoading = false;
+	interface Props {
+		images: LightboxImage[];
+		initialIndex?: number;
+		onClose: () => void;
+		onTagClick?: (tag: string) => void;
+		selectedTags?: Set<string>;
 	}
 
-	// Update loading state when changing images
-	$: {
-		currentImage;
+	let {
+		images,
+		initialIndex = 0,
+		onClose,
+		onTagClick,
+		selectedTags = new Set()
+	}: Props = $props();
+
+	let currentIndex = $state(0);
+	let isLoading = $state(true);
+	let tagFeedback = $state<{ tag: string; action: 'added' | 'removed' } | null>(null);
+	let preloadedUrls = new Set<string>();
+	let feedbackTimeout: ReturnType<typeof setTimeout> | null = null;
+
+	$effect(() => {
+		currentIndex = Math.min(Math.max(0, initialIndex), Math.max(0, images.length - 1));
+	});
+
+	const currentImage = $derived(images[currentIndex]);
+
+	function safeHttpsUrl(rawUrl: string | undefined): string {
+		if (!rawUrl) return '';
+		try {
+			const parsed = new URL(rawUrl);
+			return parsed.protocol === 'https:' ? parsed.href : '';
+		} catch {
+			return '';
+		}
+	}
+
+	const currentSrc = $derived(safeHttpsUrl(currentImage?.url));
+
+	$effect(() => {
+		currentIndex;
 		isLoading = true;
-	}
+	});
+
+	$effect(() => {
+		const neighbors = [currentIndex - 1, currentIndex + 1, currentIndex + 2];
+		for (const i of neighbors) {
+			const url = safeHttpsUrl(images[i]?.url);
+			if (url && !preloadedUrls.has(url)) {
+				const img = new Image();
+				img.src = url;
+				preloadedUrls.add(url);
+			}
+		}
+	});
 
 	function formatTags(tagString: string): string[] {
-		return tagString.split(' ').filter((tag) => tag.length > 0);
+		return tagString ? tagString.split(' ').filter((tag) => tag.length > 0) : [];
 	}
 
-	// Format tag for display (remove underscores)
 	function formatTagDisplay(tag: string): string {
 		return tag.replace(/_/g, ' ');
 	}
 
 	function handleTagClick(tag: string) {
-		if (onTagClick) {
-			const normalizedTag = tag.toLowerCase().trim();
-			const wasSelected = selectedTags.has(normalizedTag);
+		if (!onTagClick) return;
+		const normalizedTag = tag.toLowerCase().trim();
+		const wasSelected = selectedTags.has(normalizedTag);
+		onTagClick(tag);
 
-			onTagClick(tag);
-
-			// Clear any existing timeout
-			if (tagFeedbackTimeout) {
-				clearTimeout(tagFeedbackTimeout);
-				tagFeedbackTimeout = null;
-			}
-
-			// Show feedback based on whether tag was added or removed
-			tagFeedback = {
-				tag: tag,
-				action: wasSelected ? 'removed' : 'added'
-			};
-
-			// Clear feedback after 2.5 seconds
-			tagFeedbackTimeout = setTimeout(() => {
-				tagFeedback = null;
-				tagFeedbackTimeout = null;
-			}, 2500);
-		}
+		if (feedbackTimeout) clearTimeout(feedbackTimeout);
+		tagFeedback = { tag, action: wasSelected ? 'removed' : 'added' };
+		feedbackTimeout = setTimeout(() => {
+			tagFeedback = null;
+			feedbackTimeout = null;
+		}, 2200);
 	}
 
 	function handlePrevious() {
-		if (currentIndex > 0) {
-			currentIndex--;
-		}
+		if (currentIndex > 0) currentIndex--;
 	}
 
 	function handleNext() {
-		if (currentIndex < images.length - 1) {
-			currentIndex++;
-		}
+		if (currentIndex < images.length - 1) currentIndex++;
 	}
 
 	function handleKeydown(e: KeyboardEvent) {
 		if (e.key === 'Escape') onClose();
-		if (e.key === 'ArrowLeft') handlePrevious();
-		if (e.key === 'ArrowRight') handleNext();
-	}
-
-	function handleBackgroundClick(e: MouseEvent) {
-		// Only close if clicking directly on the background
-		if (e.target === e.currentTarget) {
-			onClose();
-		}
-	}
-
-	function handleBackgroundKeydown(e: KeyboardEvent) {
-		if (e.key === 'Enter' || e.key === ' ') {
-			onClose();
-		}
+		else if (e.key === 'ArrowLeft') handlePrevious();
+		else if (e.key === 'ArrowRight') handleNext();
 	}
 
 	onMount(() => {
@@ -121,268 +116,363 @@
 	});
 
 	onDestroy(() => {
-		document.body.style.overflow = 'unset';
+		document.body.style.overflow = '';
 		window.removeEventListener('keydown', handleKeydown);
-		// Clear preloaded images set
-		preloadedImages.clear();
-		// Clear tag feedback timeout
-		if (tagFeedbackTimeout) {
-			clearTimeout(tagFeedbackTimeout);
-		}
+		preloadedUrls.clear();
+		if (feedbackTimeout) clearTimeout(feedbackTimeout);
 	});
 
-	// Preload images function with better memory management
-	function preloadImages(indices: number[]) {
-		indices.forEach((index) => {
-			if (index >= 0 && index < images.length && !preloadedImages.has(index)) {
-				const img = new Image();
-				img.src = images[index].url;
-				img.onload = () => {
-					preloadedImages.add(index);
-				};
-				img.onerror = () => {
-					console.warn(`Failed to preload image at index ${index}`);
-				};
-				// Don't append to DOM, just keep in memory
-			}
-		});
-	}
-
-	// Reactive statement to trigger preloading when currentIndex changes
-	$: {
-		if (preloadIndices.length > 0) {
-			// Use requestIdleCallback for better performance, fallback to setTimeout
-			if ('requestIdleCallback' in window) {
-				requestIdleCallback(() => preloadImages(preloadIndices));
-			} else {
-				setTimeout(() => preloadImages(preloadIndices), 100);
-			}
-		}
-	}
+	const tagGroups = $derived(
+		currentImage
+			? [
+					{ label: 'Artist', tags: formatTags(currentImage.tags.artist), accent: true },
+					{ label: 'Character', tags: formatTags(currentImage.tags.character), accent: false },
+					{ label: 'Copyright', tags: formatTags(currentImage.tags.copyright), accent: false },
+					{ label: 'Model', tags: formatTags(currentImage.tags.model), accent: false },
+					{ label: 'Meta', tags: formatTags(currentImage.tags.meta), accent: false },
+					{ label: 'General', tags: formatTags(currentImage.tags.general), accent: false }
+				].filter((g) => g.tags.length > 0)
+			: []
+	);
 </script>
 
-<dialog
-	class="fixed inset-0 z-50 bg-black/90 flex w-full h-full m-0 p-0"
-	aria-label="Image lightbox"
-	open
->
-	<!-- Close button -->
-	<button on:click={onClose} class="absolute top-4 right-4 p-2 text-white hover:text-gray-300 z-50">
-		<X class="w-6 h-6" />
-	</button>
+{#if currentImage}
+	<div class="lb-backdrop">
+		<button type="button" class="lb-scrim" aria-label="Close image viewer" onclick={onClose}></button>
+		<div class="lb-shell" role="dialog" aria-modal="true" aria-label="Image lightbox">
+			<div class="lb-stage">
+				<button
+					type="button"
+					class="lb-close"
+					aria-label="Close image viewer"
+					onclick={onClose}
+				>
+					<Icon name="close" size={20} />
+				</button>
 
-	<!-- Tag feedback toast -->
-	{#if tagFeedback}
-		<div
-			class="absolute top-4 left-1/2 transform -translate-x-1/2 px-4 py-2 rounded-lg shadow-lg z-50 transition-all duration-300 {tagFeedback.action ===
-			'added'
-				? 'bg-green-500/90 text-white'
-				: 'bg-red-500/90 text-white'}"
-			style="animation: slideDown 0.3s ease-out;"
-		>
-			<div class="flex items-center gap-2">
-				<span class="text-sm">
-					{tagFeedback.action === 'added' ? '✓' : '✗'}
-					{tagFeedback.action === 'added' ? 'Added' : 'Removed'}
-					"{formatTagDisplay(tagFeedback.tag)}"
-					{tagFeedback.action === 'added' ? 'to' : 'from'} filter
-				</span>
-			</div>
-		</div>
-	{/if}
-
-	<!-- Main content area -->
-	<div class="flex flex-1">
-		<!-- Image section - adjusted to account for wider sidebar -->
-		<div class="flex-1 flex items-center justify-center relative pr-[550px]">
-			<!-- Navigation buttons -->
-			<button
-				on:click={handlePrevious}
-				disabled={currentIndex === 0}
-				class="absolute left-4 top-1/2 transform -translate-y-1/2 p-3 text-white hover:text-gray-300 disabled:opacity-50 disabled:cursor-not-allowed bg-black/30 rounded-full hover:bg-black/50 transition-all duration-200 z-10"
-			>
-				<ChevronLeft class="w-8 h-8" />
-			</button>
-
-			<button
-				on:click={handleNext}
-				disabled={currentIndex === images.length - 1}
-				class="absolute right-[570px] top-1/2 transform -translate-y-1/2 p-3 text-white hover:text-gray-300 disabled:opacity-50 disabled:cursor-not-allowed bg-black/30 rounded-full hover:bg-black/50 transition-all duration-200 z-10"
-			>
-				<ChevronRight class="w-8 h-8" />
-			</button>
-
-			<!-- Image -->
-			<div class="relative w-full h-full flex items-center justify-center">
-				{#if isLoading}
-					<div class="absolute inset-0 flex items-center justify-center">
-						<div
-							class="w-8 h-8 border-4 border-white/20 border-t-white rounded-full animate-spin"
-						></div>
+				{#if tagFeedback}
+					<div class="lb-toast" class:removed={tagFeedback.action === 'removed'}>
+						{tagFeedback.action === 'added' ? 'Added' : 'Removed'} "{formatTagDisplay(
+							tagFeedback.tag
+						)}"
 					</div>
 				{/if}
-				<div class="absolute inset-0 flex items-center justify-center">
-					{#each [currentImage] as image (currentIndex)}
-						<img
-							bind:this={mainImage}
-							src={image.url}
-							alt={image.alt}
-							class="max-h-full max-w-full absolute transition-opacity duration-300"
-							class:opacity-0={isLoading}
-							class:opacity-100={!isLoading}
-							in:send={{ key: currentIndex }}
-							out:receive={{ key: currentIndex }}
-							on:load={handleImageLoad}
-							on:error={() => (isLoading = false)}
-							loading="eager"
-							decoding="async"
-						/>
-					{/each}
+
+				<button
+					type="button"
+					class="lb-nav prev"
+					aria-label="Previous image"
+					disabled={currentIndex === 0}
+					onclick={handlePrevious}
+				>
+					<Icon name="chevron-left" size={22} />
+				</button>
+
+				<div class="lb-media">
+					{#if isLoading}
+						<div class="lb-spinner" aria-label="Loading image"></div>
+					{/if}
+					{#if currentSrc}
+						{#key currentIndex}
+							<img
+								src={currentSrc}
+								alt={currentImage.alt}
+								class:ready={!isLoading}
+								onload={() => (isLoading = false)}
+								onerror={() => (isLoading = false)}
+							/>
+						{/key}
+					{/if}
+				</div>
+
+				<button
+					type="button"
+					class="lb-nav next"
+					aria-label="Next image"
+					disabled={currentIndex === images.length - 1}
+					onclick={handleNext}
+				>
+					<Icon name="chevron-right" size={22} />
+				</button>
+
+				<div class="lb-counter">
+					{currentIndex + 1} / {images.length}
 				</div>
 			</div>
 
-			<!-- Image counter -->
-			<div class="absolute bottom-4 left-0 right-[550px] text-center text-white">
-				{currentIndex + 1} / {images.length}
-			</div>
-		</div>
-
-		<!-- Tags section - increased width to 600px -->
-		<div
-			class="fixed right-0 top-0 bottom-0 w-[550px] bg-white/10 backdrop-blur-lg overflow-y-auto p-8 space-y-8"
-		>
-			<!-- Artist -->
-			<div>
-				<h3 class="text-white font-semibold mb-3">Artist</h3>
-				<div class="flex flex-wrap gap-2">
-					{#each formatTags(currentImage.tags.artist) as tag}
-						<button
-							on:click={() => handleTagClick(tag)}
-							class="px-3 py-1.5 rounded-full text-sm transition-all duration-200 cursor-pointer
-								{selectedTags.has(tag.toLowerCase().trim())
-								? 'bg-purple-500/40 text-purple-100 ring-2 ring-purple-400/50'
-								: 'bg-purple-500/20 text-purple-200 hover:bg-purple-500/30'}"
-							class:cursor-pointer={onTagClick}
-							disabled={!onTagClick}
-						>
-							{formatTagDisplay(tag)}
-						</button>
+			<aside class="lb-aside" aria-label="Image tags">
+				<div class="lb-aside-head">
+					<h2>Image Tags</h2>
+					<small>Click any tag to filter gallery</small>
+				</div>
+				<div class="lb-groups">
+					{#each tagGroups as group}
+						<div class="lb-group">
+							<h3>{group.label}</h3>
+							<div class="lb-tags">
+								{#each group.tags as tag}
+									{@const active = selectedTags.has(tag.toLowerCase().trim())}
+									<button
+										type="button"
+										class="lb-tag"
+										class:active
+										class:artist={group.accent}
+										disabled={!onTagClick}
+										onclick={() => handleTagClick(tag)}
+									>
+										{formatTagDisplay(tag)}
+									</button>
+								{/each}
+							</div>
+						</div>
 					{/each}
 				</div>
-			</div>
-
-			<!-- Character -->
-			<div>
-				<h3 class="text-white font-semibold mb-3">Character</h3>
-				<div class="flex flex-wrap gap-2">
-					{#each formatTags(currentImage.tags.character) as tag}
-						<button
-							on:click={() => handleTagClick(tag)}
-							class="px-3 py-1.5 rounded-full text-sm transition-all duration-200 cursor-pointer
-								{selectedTags.has(tag.toLowerCase().trim())
-								? 'bg-blue-500/40 text-blue-100 ring-2 ring-blue-400/50'
-								: 'bg-blue-500/20 text-blue-200 hover:bg-blue-500/30'}"
-							class:cursor-pointer={onTagClick}
-							disabled={!onTagClick}
-						>
-							{formatTagDisplay(tag)}
-						</button>
-					{/each}
-				</div>
-			</div>
-
-			<!-- Copyright -->
-			<div>
-				<h3 class="text-white font-semibold mb-3">Copyright</h3>
-				<div class="flex flex-wrap gap-2">
-					{#each formatTags(currentImage.tags.copyright) as tag}
-						<button
-							on:click={() => handleTagClick(tag)}
-							class="px-3 py-1.5 rounded-full text-sm transition-all duration-200 cursor-pointer
-								{selectedTags.has(tag.toLowerCase().trim())
-								? 'bg-yellow-500/40 text-yellow-100 ring-2 ring-yellow-400/50'
-								: 'bg-yellow-500/20 text-yellow-200 hover:bg-yellow-500/30'}"
-							class:cursor-pointer={onTagClick}
-							disabled={!onTagClick}
-						>
-							{formatTagDisplay(tag)}
-						</button>
-					{/each}
-				</div>
-			</div>
-
-			<!-- Model -->
-			<div>
-				<h3 class="text-white font-semibold mb-3">Model</h3>
-				<div class="flex flex-wrap gap-2">
-					{#each formatTags(currentImage.tags.model) as tag}
-						<button
-							on:click={() => handleTagClick(tag)}
-							class="px-3 py-1.5 rounded-full text-sm transition-all duration-200 cursor-pointer
-								{selectedTags.has(tag.toLowerCase().trim())
-								? 'bg-green-500/40 text-green-100 ring-2 ring-green-400/50'
-								: 'bg-green-500/20 text-green-200 hover:bg-green-500/30'}"
-							class:cursor-pointer={onTagClick}
-							disabled={!onTagClick}
-						>
-							{formatTagDisplay(tag)}
-						</button>
-					{/each}
-				</div>
-			</div>
-
-			<!-- Meta -->
-			<div>
-				<h3 class="text-white font-semibold mb-3">Meta</h3>
-				<div class="flex flex-wrap gap-2">
-					{#each formatTags(currentImage.tags.meta) as tag}
-						<button
-							on:click={() => handleTagClick(tag)}
-							class="px-3 py-1.5 rounded-full text-sm transition-all duration-200 cursor-pointer
-								{selectedTags.has(tag.toLowerCase().trim())
-								? 'bg-gray-500/40 text-gray-100 ring-2 ring-gray-400/50'
-								: 'bg-gray-500/20 text-gray-200 hover:bg-gray-500/30'}"
-							class:cursor-pointer={onTagClick}
-							disabled={!onTagClick}
-						>
-							{formatTagDisplay(tag)}
-						</button>
-					{/each}
-				</div>
-			</div>
-
-			<!-- General -->
-			<div>
-				<h3 class="text-white font-semibold mb-3">General</h3>
-				<div class="flex flex-wrap gap-2">
-					{#each formatTags(currentImage.tags.general) as tag}
-						<button
-							on:click={() => handleTagClick(tag)}
-							class="px-3 py-1.5 rounded-full text-sm transition-all duration-200 cursor-pointer
-								{selectedTags.has(tag.toLowerCase().trim())
-								? 'bg-red-500/40 text-red-100 ring-2 ring-red-400/50'
-								: 'bg-red-500/20 text-red-200 hover:bg-red-500/30'}"
-							class:cursor-pointer={onTagClick}
-							disabled={!onTagClick}
-						>
-							{formatTagDisplay(tag)}
-						</button>
-					{/each}
-				</div>
-			</div>
+			</aside>
 		</div>
 	</div>
-</dialog>
+{/if}
 
 <style>
-	@keyframes slideDown {
-		from {
-			opacity: 0;
-			transform: translate(-50%, -20px);
-		}
+	.lb-backdrop {
+		position: fixed;
+		inset: 0;
+		z-index: 95;
+		display: grid;
+		place-items: center;
+		padding: 16px;
+	}
+	.lb-scrim {
+		position: fixed;
+		inset: 0;
+		border: 0;
+		background: color-mix(in srgb, #000 84%, transparent);
+		backdrop-filter: blur(8px);
+	}
+	.lb-shell {
+		position: relative;
+		z-index: 1;
+		width: min(1320px, 100%);
+		height: min(88vh, 860px);
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) 360px;
+		background: var(--surface-950);
+		border: 1px solid var(--border-700);
+		border-radius: var(--radius-xl);
+		box-shadow: var(--shadow-panel);
+		overflow: hidden;
+	}
+	.lb-stage {
+		position: relative;
+		display: grid;
+		grid-template-rows: minmax(0, 1fr);
+		place-items: center;
+		background: #070707;
+		min-width: 0;
+		min-height: 0;
+		overflow: hidden;
+		padding: 24px 64px 48px;
+	}
+	.lb-close {
+		position: absolute;
+		top: 14px;
+		right: 14px;
+		z-index: 10;
+		display: grid;
+		place-items: center;
+		width: 38px;
+		height: 38px;
+		border-radius: var(--radius-md);
+		border: 1px solid var(--border-700);
+		background: color-mix(in srgb, var(--surface-900) 85%, transparent);
+		color: var(--text);
+		cursor: pointer;
+	}
+	.lb-close:hover {
+		border-color: var(--accent-500);
+		color: var(--accent-400);
+	}
+	.lb-toast {
+		position: absolute;
+		top: 14px;
+		left: 50%;
+		transform: translateX(-50%);
+		z-index: 10;
+		padding: 6px 14px;
+		border-radius: 999px;
+		border: 1px solid color-mix(in srgb, var(--success) 45%, transparent);
+		background: color-mix(in srgb, var(--surface-900) 92%, transparent);
+		color: var(--success-text);
+		font-size: var(--text-xs);
+		font-weight: 600;
+	}
+	.lb-toast.removed {
+		border-color: color-mix(in srgb, var(--warning) 45%, transparent);
+		color: var(--warning-text);
+	}
+	.lb-nav {
+		position: absolute;
+		top: 50%;
+		transform: translateY(-50%);
+		z-index: 10;
+		display: grid;
+		place-items: center;
+		width: 42px;
+		height: 42px;
+		border-radius: 999px;
+		border: 1px solid var(--border-700);
+		background: color-mix(in srgb, var(--surface-900) 85%, transparent);
+		color: var(--text);
+		cursor: pointer;
+	}
+	.lb-nav:hover:not(:disabled) {
+		border-color: var(--accent-500);
+		color: var(--accent-400);
+	}
+	.lb-nav:disabled {
+		opacity: 0.35;
+		cursor: not-allowed;
+	}
+	.lb-nav.prev {
+		left: 14px;
+	}
+	.lb-nav.next {
+		right: 14px;
+	}
+	.lb-media {
+		position: relative;
+		width: 100%;
+		height: 100%;
+		min-width: 0;
+		min-height: 0;
+		overflow: hidden;
+		display: grid;
+		grid-template-rows: minmax(0, 1fr);
+		place-items: center;
+	}
+	.lb-media img {
+		width: auto;
+		height: auto;
+		max-width: 100%;
+		max-height: 100%;
+		min-height: 0;
+		object-fit: contain;
+		border-radius: var(--radius-md);
+		opacity: 0;
+		transition: opacity var(--dur-base);
+	}
+	.lb-media img.ready {
+		opacity: 1;
+	}
+	.lb-spinner {
+		position: absolute;
+		width: 28px;
+		height: 28px;
+		border: 3px solid var(--border-700);
+		border-top-color: var(--accent-500);
+		border-radius: 50%;
+		animation: spin 0.8s linear infinite;
+	}
+	@keyframes spin {
 		to {
-			opacity: 1;
-			transform: translate(-50%, 0);
+			transform: rotate(360deg);
+		}
+	}
+	.lb-counter {
+		position: absolute;
+		bottom: 14px;
+		left: 50%;
+		transform: translateX(-50%);
+		padding: 3px 12px;
+		border-radius: 999px;
+		border: 1px solid var(--border-700);
+		background: var(--surface-900);
+		font-family: var(--font-mono);
+		font-size: var(--text-xs);
+		color: var(--text-muted);
+	}
+	.lb-aside {
+		display: flex;
+		flex-direction: column;
+		border-left: 1px solid var(--border-700);
+		background: var(--surface-900);
+		min-height: 0;
+	}
+	.lb-aside-head {
+		padding: 16px 20px;
+		border-bottom: 1px solid var(--border-700);
+	}
+	.lb-aside-head h2 {
+		margin: 0;
+		font-size: var(--text-base);
+		font-weight: 650;
+		color: var(--text-strong);
+	}
+	.lb-aside-head small {
+		display: block;
+		margin-top: 2px;
+		font-size: var(--text-xs);
+		color: var(--text-subtle);
+	}
+	.lb-groups {
+		flex: 1;
+		overflow-y: auto;
+		padding: 16px 20px 24px;
+		display: flex;
+		flex-direction: column;
+		gap: 18px;
+	}
+	.lb-group h3 {
+		margin: 0 0 8px;
+		font-size: var(--text-xs);
+		font-weight: 650;
+		letter-spacing: var(--tracking-wide);
+		text-transform: uppercase;
+		color: var(--text-subtle);
+	}
+	.lb-tags {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 6px;
+	}
+	.lb-tag {
+		padding: 4px 10px;
+		border-radius: 999px;
+		border: 1px solid var(--border-700);
+		background: var(--surface-800);
+		color: var(--text-muted);
+		font-size: var(--text-xs);
+		cursor: pointer;
+		transition:
+			border-color var(--dur-fast),
+			color var(--dur-fast),
+			background var(--dur-fast);
+	}
+	.lb-tag:hover {
+		color: var(--text);
+		border-color: var(--neutral-600);
+	}
+	.lb-tag.artist {
+		border-color: color-mix(in srgb, var(--accent-500) 35%, transparent);
+		color: var(--accent-300);
+	}
+	.lb-tag.active {
+		border-color: var(--accent-500);
+		background: color-mix(in srgb, var(--accent-500) 18%, var(--surface-800));
+		color: var(--accent-300);
+		font-weight: 600;
+	}
+	@media (max-width: 960px) {
+		.lb-shell {
+			grid-template-columns: 1fr;
+			grid-template-rows: minmax(280px, 54vh) 1fr;
+			height: 92vh;
+		}
+		.lb-stage {
+			padding: 16px 52px 44px;
+		}
+		.lb-aside {
+			border-left: 0;
+			border-top: 1px solid var(--border-700);
 		}
 	}
 </style>
