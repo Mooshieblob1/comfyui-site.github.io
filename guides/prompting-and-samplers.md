@@ -8,7 +8,7 @@ Different model families understand prompts, CFG scale, and samplers very differ
 | --- | --- | --- |
 | **Flux.2 / Flux.2 Klein / Flux.1 / Qwen-Image 2.1 / Z-Image / Krea 2 / SD 3.5 / Wan 2.2** | Clear natural-language sentences describing subject, composition, lighting, materials, and camera | Unused on distilled / guidance-free models (`cfg = 1.0`); light cleanup on CFG-based variants |
 | **SDXL** | Descriptive phrases or comma-separated visual clauses | Short cleanup tags (`blurry, deformed, watermark`) |
-| **Illustrious / Pony / Anima** | Structured Danbooru/booru tags (`1girl, solo, blue_jacket, golden_hour`) + checkpoint quality tags | Important for anime checkpoints; follow model card recommendations |
+| **SDXL anime / Anima** | Structured tags (`1girl, solo, blue_jacket, golden_hour`) + checkpoint quality tags | Important for anime checkpoints; follow model card recommendations |
 
 For Anima artist style discovery, you can also browse and copy visual style tags in [Anima Style Explorer](https://anima.mooshieblob.com).
 
@@ -35,7 +35,7 @@ CFG (Classifier-Free Guidance) controls how strongly sampling pushes away from t
 | **Distilled / guidance-free (`Flux.2 Klein` Distilled, `Qwen-Image 2.1` Base & Turbo, `Flux.1 Schnell`, `Z-Image Turbo`, `Lightning / LCM`)** | `1.0` | Do not raise CFG; use `4 - 8` steps for distilled/Turbo models (`~25` steps for Qwen-Image 2.1 Base) |
 | **Embedded guidance (`Flux.1 Dev`)** | Sampler `cfg = 1.0` | Set guidance (`2.5 - 4.0`) in a `FluxGuidance` node |
 | **CFG split models (`Flux.2 Klein Base`, `Anima`, `SD 3.5`, `Qwen-Image 1`)** | `3.5 - 5.5` | Supports negative prompts; pushing past `7` creates harsh contrast |
-| **Classic checkpoints (`SDXL`, `Illustrious`, `Pony`)** | `4.5 - 7.5` | Balanced anatomy, color, and prompt adherence |
+| **Classic checkpoints (`SDXL`, SDXL anime)** | `4.5 - 7.5` | Balanced anatomy, color, and prompt adherence |
 
 ## Samplers and schedulers
 
@@ -62,7 +62,7 @@ Every model family is trained around a target pixel area. Generating far below o
 | Architecture | Target pixel area | Common aspect presets |
 | --- | --- | --- |
 | **SD 1.5** | `~512 x 512` (0.26 MP) | `512x512`, `512x768`, `768x512` |
-| **SDXL / Illustrious / Anima** | `~1024 x 1024` (1.0 MP) | `1024x1024`, `896x1152`, `832x1216`, `1152x896`, `1216x832`, `1344x768` |
+| **SDXL / SDXL anime / Anima** | `~1024 x 1024` (1.0 MP) | `1024x1024`, `896x1152`, `832x1216`, `1152x896`, `1216x832`, `1344x768` |
 | **Flux.2 / Flux.1 / Qwen-Image 2.1 / Z-Image / Krea 2 / SD 3.5** | `~1024 x 1024` to `1328 x 1328` (1.0-1.7 MP) | `1024x1024`, `1024x1536`, `1328x1328`, `1664x928` |
 
 Keep width and height divisible by `16` (or `64` for broad VAE/patch compatibility), and upscale high-resolution targets in a second pass instead of sampling at 2K+ from scratch.

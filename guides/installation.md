@@ -215,7 +215,7 @@ Useful manager launch flags (see [docs.comfy.org/manager/overview](https://docs.
 
 Before queuing your first prompt, place at least one model in `ComfyUI/models/`:
 
-* **All-in-one SDXL / Illustrious / Pony checkpoint:** put `.safetensors` files in `ComfyUI/models/checkpoints/`.
+* **All-in-one SDXL / SDXL anime checkpoint:** put `.safetensors` files in `ComfyUI/models/checkpoints/`.
 * **Split-weight models (Flux.2, Qwen-Image 2.1, Z-Image, Krea 2, Anima, SD 3.5, Wan 2.2, LTX-Video 2):** put the diffusion model in `ComfyUI/models/diffusion_models/`, text encoders in `ComfyUI/models/text_encoders/`, and the matching VAE in `ComfyUI/models/vae/`.
 
 Continue to [Interface & Core Concepts](./core-concepts.md) or build a graph in [Your First Workflow](./first-workflow.md).

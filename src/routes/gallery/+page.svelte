@@ -254,7 +254,7 @@
 			<div>
 				<h1>Showcase Gallery</h1>
 				<p class="sub">
-					Live ComfyUI creations from AIBooru. Click any image to inspect tags or filter by style.
+					Curated ComfyUI showcase creations. Click any image to inspect tags or filter by style.
 				</p>
 			</div>
 		</div>

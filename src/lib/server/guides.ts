@@ -359,7 +359,7 @@ export function llmsIndex(origin: string): string {
 	lines.push(
 		'## Community & Tools',
 		'',
-		`- [Community Gallery](${origin}/gallery): Filterable AI artwork showcase tagged from AIBooru`,
+		`- [Community Gallery](${origin}/gallery): Filterable AI artwork showcase`,
 		`- [MooshieUI](https://mooshieui.com): Beginner-friendly desktop and web frontend for ComfyUI`,
 		`- [Anima Style Explorer](https://anima.mooshieblob.com): Artist style tag browser`,
 		`- [Source repository](${REPO_URL})`,

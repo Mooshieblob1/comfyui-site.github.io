@@ -6,7 +6,7 @@ Keeping weights in the right directory and matching native quantization formats 
 
 | Folder | Loader node / usage | What goes here |
 | --- | --- | --- |
-| `checkpoints/` | `Load Checkpoint` | All-in-one `.safetensors` models (SDXL, Illustrious, Pony, SD 1.5) |
+| `checkpoints/` | `Load Checkpoint` | All-in-one `.safetensors` models (SDXL, SDXL anime checkpoints, SD 1.5) |
 | `diffusion_models/` | `Load Diffusion Model` | Standalone base diffusion weights (legacy alias: `unet/`) |
 | `text_encoders/` | `Load CLIP` / `Load CLIP (Dual)` | Standalone text encoders (legacy alias: `clip/`): `qwen_3`, `qwen3vl`, `gemma`, `umt5`, `t5xxl`, `clip_l` |
 | `vae/` | `Load VAE` | Standalone VAEs (Flux, Qwen-Image 2.1, SDXL, Wan, LTX) |

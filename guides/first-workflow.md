@@ -1,8 +1,8 @@
 # Your First Workflow
 
-ComfyUI supports two main loading styles depending on the model family you choose: **classic all-in-one checkpoints** (SDXL, Illustrious, Pony, SD 1.5) and **modern split-weight models** (Flux.2 / Flux.2 Klein, Qwen-Image 2.1, Z-Image, Krea 2, Anima, SD 3.5, Wan 2.2, LTX-Video 2).
+ComfyUI supports two main loading styles depending on the model family you choose: **classic all-in-one checkpoints** (SDXL, SDXL anime checkpoints, SD 1.5) and **modern split-weight models** (Flux.2 / Flux.2 Klein, Qwen-Image 2.1, Z-Image, Krea 2, Anima, SD 3.5, Wan 2.2, LTX-Video 2).
 
-## Classic checkpoint workflow (SDXL / Illustrious / SD 1.5)
+## Classic checkpoint workflow (SDXL / SDXL anime / SD 1.5)
 
 An all-in-one checkpoint bundles the diffusion `MODEL`, `CLIP` text encoder, and `VAE` inside a single `.safetensors` file.
 
@@ -22,7 +22,7 @@ An all-in-one checkpoint bundles the diffusion `MODEL`, `CLIP` text encoder, and
    * `KSampler` **LATENT** -> `VAE Decode` **samples**
    * `Load Checkpoint` **VAE** -> `VAE Decode` **vae**
    * `VAE Decode` **IMAGE** -> `Save Image` **images**
-3. Set `Empty Latent Image` to `1024 x 1024` for SDXL/Illustrious (`512 x 512` for SD 1.5).
+3. Set `Empty Latent Image` to `1024 x 1024` for SDXL and SDXL anime checkpoints (`512 x 512` for SD 1.5).
 4. Press `Ctrl + Enter` (or click **Run**) to queue generation.
 
 > [!TIP]
@@ -55,7 +55,7 @@ Instead of a single `Load Checkpoint` node, wire dedicated loaders:
 | --- | --- | --- |
 | `seed` | Initial random noise pattern | Fixed number to iterate; `randomize` for new variations |
 | `steps` | Number of denoising iterations | `20-30` standard; `4-8` for Distilled / Turbo / Lightning models |
-| `cfg` | Classifier-Free Guidance (prompt strictness) | `1.0` (Flux.1 Dev w/ FluxGuidance, Flux.2 Klein Distilled, Qwen-Image 2.1); `4.0-5.5` (Klein Base, Anima, SD 3.5); `5.0-7.5` (SDXL / Illustrious) |
+| `cfg` | Classifier-Free Guidance (prompt strictness) | `1.0` (Flux.1 Dev w/ FluxGuidance, Flux.2 Klein Distilled, Qwen-Image 2.1); `4.0-5.5` (Klein Base, Anima, SD 3.5); `5.0-7.5` (SDXL / SDXL anime) |
 | `sampler_name` | Numerical solver used per step | `euler`, `dpmpp_2m`, `res_multistep`, `uni_pc` |
 | `scheduler` | Noise schedule curve across steps | `simple`, `sgm_uniform`, `karras`, `beta`, `normal` |
 | `denoise` | How much original image is replaced | `1.00` for txt2img; `0.25-0.75` for img2img / Hi-Res Fix |

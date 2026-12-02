@@ -1,6 +1,6 @@
 # Interface & Core Concepts
 
-ComfyUI is a visual node-graph editor for AI pipelines. Instead of hiding steps behind tabs and checkboxes, every step (loading a model, encoding text, sampling noise, decoding pixels) is an explicit node wired left to right.
+ComfyUI is a visual node-graph editor for AI pipelines. Instead of hiding steps behind tabs and checkboxes, every step (loading a model, encoding text, sampling noise, decoding pixels) is a distinct node wired left to right.
 
 ## Anatomy of a node
 
